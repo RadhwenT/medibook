@@ -1,0 +1,1126 @@
+{
+  "info": {
+    "name": "MediBook",
+    "description": "Tests des microservices MediBook (patient-service, medecin-service).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. patient-service",
+      "item": [
+        {
+          "name": "Créer un patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/patients",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Amine\",\n  \"cin\": \"{{cin}}\",\n  \"telephone\": \"98765432\",\n  \"email\": \"amine@mail.com\",\n  \"dateNaissance\": \"1998-05-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CIN aleatoire de 8 chiffres : la collection peut etre relancee sans doublon",
+                  "pm.collectionVariables.set(\"cin\", String(Math.floor(10000000 + Math.random() * 90000000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Patient créé : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"patientId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer le même patient (doublon CIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/patients",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Amine\",\n  \"cin\": \"{{cin}}\",\n  \"telephone\": \"98765432\",\n  \"email\": \"amine@mail.com\",\n  \"dateNaissance\": \"1998-05-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Doublon refusé : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer un patient invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/patients",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"prenom\": \"Sami\",\n  \"cin\": \"123\",\n  \"telephone\": \"98765432\",\n  \"email\": \"pas-un-email\",\n  \"dateNaissance\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Données invalides : 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"4 champs en erreur\", () => pm.expect(Object.keys(pm.response.json())).to.have.members([\"nom\", \"cin\", \"email\", \"dateNaissance\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les patients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liste : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Afficher un patient par id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients/{{patientId}}",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Patient trouvé : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Afficher un patient par CIN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients/cin/{{cin}}",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "cin",
+                "{{cin}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Patient trouvé par CIN : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechercher par nom",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients/recherche?nom=sal",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "sal"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Recherche : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Au moins un résultat\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier un patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/patients/{{patientId}}",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "{{patientId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Amine\",\n  \"cin\": \"{{cin}}\",\n  \"telephone\": \"22111333\",\n  \"email\": \"amine@mail.com\",\n  \"dateNaissance\": \"1998-05-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Patient modifié : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Téléphone mis à jour\", () => pm.expect(pm.response.json().telephone).to.eql(\"22111333\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient introuvable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients/999999",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Introuvable : 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supprimer un patient",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/patients/{{patientId}}",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "patients",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Patient supprimé : 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. medecin-service",
+      "item": [
+        {
+          "name": "Spécialités",
+          "item": [
+            {
+              "name": "Créer une spécialité",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/specialites",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "specialites"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nom\": \"{{specialiteNom}}\",\n  \"tarif\": 80\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Nom unique a chaque execution pour eviter le 409",
+                      "pm.collectionVariables.set(\"specialiteNom\", \"Cardiologie \" + Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Spécialité créée : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"specialiteId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer la même spécialité (doublon)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/specialites",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "specialites"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nom\": \"{{specialiteNom}}\",\n  \"tarif\": 90\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Doublon refusé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lister les spécialités",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/specialites",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "specialites"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Liste : 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Afficher une spécialité",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/specialites/{{specialiteId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "specialites",
+                    "{{specialiteId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Spécialité trouvée : 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Médecins",
+          "item": [
+            {
+              "name": "Créer un médecin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nom\": \"Trabelsi\",\n  \"prenom\": \"Sami\",\n  \"telephone\": \"22334455\",\n  \"email\": \"sami@clinique.tn\",\n  \"specialite\": {\n    \"id\": {{specialiteId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Médecin créé : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"medecinId\", pm.response.json().id);",
+                      "pm.test(\"Spécialité complète dans la réponse\", () => pm.expect(pm.response.json().specialite.tarif).to.eql(80));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un médecin avec une spécialité inexistante",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nom\": \"Test\",\n  \"prenom\": \"Erreur\",\n  \"telephone\": \"22334455\",\n  \"specialite\": {\n    \"id\": 999999\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Spécialité introuvable : 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lister les médecins d'une spécialité",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins?specialiteId={{specialiteId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins"
+                  ],
+                  "query": [
+                    {
+                      "key": "specialiteId",
+                      "value": "{{specialiteId}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Liste filtrée : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Un seul médecin\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rechercher un médecin par nom",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/recherche?nom=trab",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "recherche"
+                  ],
+                  "query": [
+                    {
+                      "key": "nom",
+                      "value": "trab"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Recherche : 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Créneaux",
+          "item": [
+            {
+              "name": "Créer le créneau 09:00-09:30",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{jour}}T09:00:00\",\n  \"fin\": \"{{jour}}T09:30:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Dates de demain, calculees a chaque execution (toujours dans le futur)",
+                      "const d = new Date(); d.setDate(d.getDate() + 1);",
+                      "const jour = d.toISOString().substring(0, 10);",
+                      "pm.collectionVariables.set(\"jour\", jour);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau créé : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"creneauId\", pm.response.json().id);",
+                      "pm.test(\"Disponible par défaut\", () => pm.expect(pm.response.json().disponible).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer le créneau 09:30-10:00 (bout à bout)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{jour}}T09:30:00\",\n  \"fin\": \"{{jour}}T10:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Bout à bout accepté : 201\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un créneau qui chevauche",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{jour}}T09:15:00\",\n  \"fin\": \"{{jour}}T09:45:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Chevauchement refusé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un créneau avec fin avant début",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{jour}}T11:00:00\",\n  \"fin\": \"{{jour}}T10:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Plage invalide : 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Erreur sur plageValide\", () => pm.expect(pm.response.json()).to.have.property(\"plageValide\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Réserver le créneau",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauId}}/reserver",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauId}}",
+                    "reserver"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau réservé : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Plus disponible\", () => pm.expect(pm.response.json().disponible).to.be.false);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Réserver à nouveau (déjà réservé)",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauId}}/reserver",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauId}}",
+                    "reserver"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Déjà réservé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lister les créneaux disponibles",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux?disponibles=true",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ],
+                  "query": [
+                    {
+                      "key": "disponibles",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Liste : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Un seul créneau libre\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Supprimer un créneau réservé",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Suppression refusée : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Libérer le créneau",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauId}}/liberer",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauId}}",
+                    "liberer"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau libéré : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"De nouveau disponible\", () => pm.expect(pm.response.json().disponible).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Suppressions protégées",
+          "item": [
+            {
+              "name": "Supprimer une spécialité utilisée",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/specialites/{{specialiteId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "specialites",
+                    "{{specialiteId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Spécialité protégée : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Supprimer un médecin qui a des créneaux",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Médecin protégé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "patientUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "medecinUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "cin",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    },
+    {
+      "key": "specialiteNom",
+      "value": ""
+    },
+    {
+      "key": "specialiteId",
+      "value": ""
+    },
+    {
+      "key": "medecinId",
+      "value": ""
+    },
+    {
+      "key": "creneauId",
+      "value": ""
+    },
+    {
+      "key": "jour",
+      "value": ""
+    }
+  ]
+}
