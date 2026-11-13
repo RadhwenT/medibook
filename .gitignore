@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Maven / build
+target/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.metadata/
+
+# Divers
+*.log
+.DS_Store

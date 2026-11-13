@@ -1,0 +1,107 @@
+# MediBook - Bases de données (phase 0)
+# Les microservices seront ajoutés à ce fichier en phase 5.
+# Lancement : docker compose up -d
+
+services:
+
+  # ---------- patient-service ----------
+  mysql-patient:
+    image: mysql:8.4
+    container_name: mysql-patient
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: db_patient
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-patient-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - medibook-net
+
+  # ---------- medecin-service ----------
+  postgres-medecin:
+    image: postgres:17
+    container_name: postgres-medecin
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: db_medecin
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-medecin-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d db_medecin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - medibook-net
+
+  # ---------- rendezvous-service ----------
+  mongo-rendezvous:
+    image: mongo:8
+    container_name: mongo-rendezvous
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: db_rendezvous
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-rendezvous-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - medibook-net
+
+  # ---------- facturation-service ----------
+  mysql-facturation:
+    image: mysql:8.4
+    container_name: mysql-facturation
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: db_facturation
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-facturation-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - medibook-net
+
+  # ---------- Outil web pour consulter MySQL et PostgreSQL ----------
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    networks:
+      - medibook-net
+
+volumes:
+  mysql-patient-data:
+  postgres-medecin-data:
+  mongo-rendezvous-data:
+  mysql-facturation-data:
+
+networks:
+  medibook-net:
+    name: medibook-net
