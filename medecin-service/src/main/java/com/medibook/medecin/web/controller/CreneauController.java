@@ -21,6 +21,9 @@ import com.medibook.medecin.repositories.CreneauRepository;
 import com.medibook.medecin.repositories.MedecinRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +38,12 @@ public class CreneauController {
 
     @Operation(summary = "Ajouter un créneau à un médecin",
                description = "Refusé s'il chevauche un créneau existant du même médecin")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Créneau créé"),
+        @ApiResponse(responseCode = "400", description = "Données invalides (date passée, fin avant début...)", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Médecin introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Chevauchement avec un créneau existant", content = @Content)
+    })
     @PostMapping("/medecins/{medecinId}/creneaux")
     public ResponseEntity<Creneau> ajouter(@PathVariable Long medecinId, @Valid @RequestBody Creneau creneau) {
         Medecin medecin = medecinRepo.findById(medecinId)
@@ -54,6 +63,10 @@ public class CreneauController {
 
     @Operation(summary = "Lister les créneaux d'un médecin",
                description = "?disponibles=true pour n'afficher que les créneaux libres")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des créneaux, triés par heure de début"),
+        @ApiResponse(responseCode = "404", description = "Médecin introuvable", content = @Content)
+    })
     @GetMapping("/medecins/{medecinId}/creneaux")
     public List<Creneau> lister(@PathVariable Long medecinId,
                                 @RequestParam(defaultValue = "false") boolean disponibles) {
@@ -67,6 +80,10 @@ public class CreneauController {
     }
 
     @Operation(summary = "Récupérer un créneau par son id")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Créneau trouvé"),
+        @ApiResponse(responseCode = "404", description = "Créneau introuvable", content = @Content)
+    })
     @GetMapping("/creneaux/{id}")
     public Creneau afficher(@PathVariable Long id) {
         return creneauRepo.findById(id)
@@ -75,6 +92,11 @@ public class CreneauController {
 
     @Operation(summary = "Réserver un créneau",
                description = "Sera appelé par rendezvous-service lors d'une prise de rendez-vous")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Créneau réservé"),
+        @ApiResponse(responseCode = "404", description = "Créneau introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Créneau déjà réservé", content = @Content)
+    })
     @PutMapping("/creneaux/{id}/reserver")
     public Creneau reserver(@PathVariable Long id) {
         Creneau creneau = afficher(id);
@@ -87,6 +109,10 @@ public class CreneauController {
 
     @Operation(summary = "Libérer un créneau",
                description = "Sera appelé par rendezvous-service lors d'une annulation")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Créneau libéré"),
+        @ApiResponse(responseCode = "404", description = "Créneau introuvable", content = @Content)
+    })
     @PutMapping("/creneaux/{id}/liberer")
     public Creneau liberer(@PathVariable Long id) {
         Creneau creneau = afficher(id);
@@ -96,6 +122,11 @@ public class CreneauController {
 
     @Operation(summary = "Supprimer un créneau",
                description = "Refusé si le créneau est réservé")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Créneau supprimé", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Créneau introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Impossible de supprimer un créneau réservé", content = @Content)
+    })
     @DeleteMapping("/creneaux/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         Creneau creneau = afficher(id);

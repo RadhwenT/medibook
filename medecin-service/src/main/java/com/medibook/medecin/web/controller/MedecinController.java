@@ -23,6 +23,9 @@ import com.medibook.medecin.repositories.MedecinRepository;
 import com.medibook.medecin.repositories.SpecialiteRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,9 @@ public class MedecinController {
 
     @Operation(summary = "Lister les médecins",
                description = "Filtre optionnel par spécialité : /medecins?specialiteId=1")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des médecins (filtrée si specialiteId est fourni)")
+    })
     @GetMapping
     public List<Medecin> lister(@RequestParam(required = false) Long specialiteId) {
         if (specialiteId == null) {
@@ -48,6 +54,10 @@ public class MedecinController {
     }
 
     @Operation(summary = "Récupérer un médecin par son id")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Médecin trouvé"),
+        @ApiResponse(responseCode = "404", description = "Médecin introuvable", content = @Content)
+    })
     @GetMapping("/{id}")
     public Medecin afficher(@PathVariable Long id) {
         return medecinRepo.findById(id)
@@ -55,6 +65,9 @@ public class MedecinController {
     }
 
     @Operation(summary = "Rechercher des médecins par nom")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Médecins dont le nom contient le texte recherché")
+    })
     @GetMapping("/recherche")
     public List<Medecin> rechercher(@RequestParam String nom) {
         return medecinRepo.findByNomContainingIgnoreCase(nom);
@@ -62,6 +75,12 @@ public class MedecinController {
 
     @Operation(summary = "Ajouter un médecin",
                description = "La spécialité est indiquée par son id : \"specialite\": {\"id\": 1}")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Médecin créé"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Id de la spécialité manquant", content = @Content)
+    })
     @PostMapping
     public ResponseEntity<Medecin> ajouter(@Valid @RequestBody Medecin medecin) {
         medecin.setSpecialite(chargerSpecialite(medecin.getSpecialite()));
@@ -70,6 +89,12 @@ public class MedecinController {
     }
 
     @Operation(summary = "Modifier un médecin")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Médecin modifié"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Médecin ou spécialité introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Id de la spécialité manquant", content = @Content)
+    })
     @PutMapping("/{id}")
     public Medecin modifier(@PathVariable Long id, @Valid @RequestBody Medecin medecin) {
         afficher(id);
@@ -80,6 +105,11 @@ public class MedecinController {
 
     @Operation(summary = "Supprimer un médecin",
                description = "Refusé si le médecin possède des créneaux")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Médecin supprimé", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Médecin introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Le médecin possède des créneaux", content = @Content)
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         afficher(id);

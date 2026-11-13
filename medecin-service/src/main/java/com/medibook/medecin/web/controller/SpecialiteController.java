@@ -21,6 +21,9 @@ import com.medibook.medecin.repositories.MedecinRepository;
 import com.medibook.medecin.repositories.SpecialiteRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,12 +38,19 @@ public class SpecialiteController {
     private final MedecinRepository medecinRepo;
 
     @Operation(summary = "Lister toutes les spécialités")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des spécialités")
+    })
     @GetMapping
     public List<Specialite> lister() {
         return specialiteRepo.findAll();
     }
 
     @Operation(summary = "Récupérer une spécialité par son id")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Spécialité trouvée"),
+        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content)
+    })
     @GetMapping("/{id}")
     public Specialite afficher(@PathVariable Long id) {
         return specialiteRepo.findById(id)
@@ -48,6 +58,11 @@ public class SpecialiteController {
     }
 
     @Operation(summary = "Ajouter une spécialité")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Spécialité créée"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Spécialité déjà existante", content = @Content)
+    })
     @PostMapping
     public ResponseEntity<Specialite> ajouter(@Valid @RequestBody Specialite specialite) {
         if (specialiteRepo.existsByNomIgnoreCase(specialite.getNom())) {
@@ -58,6 +73,12 @@ public class SpecialiteController {
     }
 
     @Operation(summary = "Modifier une spécialité")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Spécialité modifiée"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Nom de spécialité déjà utilisé", content = @Content)
+    })
     @PutMapping("/{id}")
     public Specialite modifier(@PathVariable Long id, @Valid @RequestBody Specialite specialite) {
         Specialite existante = afficher(id);
@@ -71,6 +92,11 @@ public class SpecialiteController {
 
     @Operation(summary = "Supprimer une spécialité",
                description = "Refusé si des médecins sont rattachés à cette spécialité")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Spécialité supprimée", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Des médecins sont rattachés à cette spécialité", content = @Content)
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         afficher(id);

@@ -20,6 +20,9 @@ import com.medibook.patient.model.Patient;
 import com.medibook.patient.repositories.PatientRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,12 +36,19 @@ public class PatientController {
     private final PatientRepository repo;
 
     @Operation(summary = "Lister tous les patients")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des patients")
+    })
     @GetMapping
     public List<Patient> lister() {
         return repo.findAll();
     }
 
     @Operation(summary = "Récupérer un patient par son id")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Patient trouvé"),
+        @ApiResponse(responseCode = "404", description = "Patient introuvable", content = @Content)
+    })
     @GetMapping("/{id}")
     public Patient afficher(@PathVariable Long id) {
         return repo.findById(id)
@@ -46,6 +56,10 @@ public class PatientController {
     }
 
     @Operation(summary = "Récupérer un patient par son CIN")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Patient trouvé"),
+        @ApiResponse(responseCode = "404", description = "Aucun patient avec ce CIN", content = @Content)
+    })
     @GetMapping("/cin/{cin}")
     public Patient afficherParCin(@PathVariable String cin) {
         return repo.findByCin(cin)
@@ -54,12 +68,20 @@ public class PatientController {
 
     @Operation(summary = "Rechercher des patients par nom",
                description = "Recherche partielle, insensible à la casse")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Patients dont le nom contient le texte recherché")
+    })
     @GetMapping("/recherche")
     public List<Patient> rechercher(@RequestParam String nom) {
         return repo.findByNomContainingIgnoreCase(nom);
     }
 
     @Operation(summary = "Ajouter un patient")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Patient créé"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "409", description = "CIN déjà utilisé", content = @Content)
+    })
     @PostMapping
     public ResponseEntity<Patient> ajouter(@Valid @RequestBody Patient patient) {
         if (repo.existsByCin(patient.getCin())) {
@@ -71,6 +93,12 @@ public class PatientController {
     }
 
     @Operation(summary = "Modifier un patient")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Patient modifié"),
+        @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Patient introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "CIN déjà utilisé par un autre patient", content = @Content)
+    })
     @PutMapping("/{id}")
     public Patient modifier(@PathVariable Long id, @Valid @RequestBody Patient patient) {
         if (!repo.existsById(id)) {
@@ -86,6 +114,10 @@ public class PatientController {
     }
 
     @Operation(summary = "Supprimer un patient")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Patient supprimé", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Patient introuvable", content = @Content)
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         if (!repo.existsById(id)) {
