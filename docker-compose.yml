@@ -9,7 +9,7 @@ x-spring-env: &spring-env
   CONFIG_SERVER_URL: http://config-service:8888
   TZ: Africa/Tunis
 
-# Healthcheck commun : le service est pret quand son port HTTP repond
+# Reglages communs des healthchecks (test sur /actuator/health : 200 = UP, 503 = DOWN)
 x-port-check: &port-check
   interval: 10s
   timeout: 5s
@@ -125,7 +125,12 @@ services:
     ports:
       - "8888:8888"
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8888'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8888;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -140,7 +145,12 @@ services:
     ports:
       - "8761:8761"
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8761;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -160,7 +170,12 @@ services:
       eureka-server: { condition: service_healthy }
       mysql-patient: { condition: service_healthy }
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8081'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8081;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -178,7 +193,12 @@ services:
       eureka-server: { condition: service_healthy }
       postgres-medecin: { condition: service_healthy }
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8082'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8082;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -196,7 +216,12 @@ services:
       eureka-server: { condition: service_healthy }
       mongo-rendezvous: { condition: service_healthy }
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8083'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8083;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -214,7 +239,12 @@ services:
       eureka-server: { condition: service_healthy }
       mysql-facturation: { condition: service_healthy }
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8084'"]
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8084;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
       <<: *port-check
     networks:
       - medibook-net
@@ -232,6 +262,14 @@ services:
     depends_on:
       config-service: { condition: service_healthy }
       eureka-server: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/localhost/8080;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          head -n1 <&3 | grep -q " 200"'
+      <<: *port-check
     networks:
       - medibook-net
 
