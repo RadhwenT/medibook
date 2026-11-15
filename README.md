@@ -10,6 +10,8 @@ Projet réalisé dans le cadre du module **Développement d'applications répart
 - **Entièrement conteneurisé** : 12 conteneurs démarrés par une seule commande `docker compose up -d`
 - **85 tests automatisés** (Postman) et un **jeu de données de démonstration**
 
+> Une présentation du projet au format PDF (3 pages) est disponible dans [`docs/MediBook-Presentation.pdf`](docs/MediBook-Presentation.pdf).
+
 ---
 
 ## Architecture
@@ -76,6 +78,7 @@ flowchart LR
 | Conteneurs | Docker, Docker Compose |
 | Tests | Postman (85 tests automatisés) |
 | Outils | Spring Tool Suite, Maven, Git, Adminer, MongoDB Compass |
+
 
 ---
 
