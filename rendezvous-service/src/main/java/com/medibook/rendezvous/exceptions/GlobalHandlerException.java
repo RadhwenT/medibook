@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import feign.FeignException;
+
 @RestControllerAdvice
 public class GlobalHandlerException extends ResponseEntityExceptionHandler {
 
@@ -42,5 +44,15 @@ public class GlobalHandlerException extends ResponseEntityExceptionHandler {
             erreurs.put(erreur.getField(), erreur.getDefaultMessage());
         }
         return ResponseEntity.badRequest().body(erreurs);
+    }
+    
+    // Erreur renvoyee par un autre microservice (appel Feign)
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<String> handleFeign(FeignException ex) {
+        if (ex.status() == -1 || ex.status() == 503) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Service indisponible, reessayez plus tard");
+        }
+        return ResponseEntity.status(ex.status()).body(ex.contentUTF8());
     }
 }

@@ -1088,513 +1088,841 @@
       "name": "3. rendezvous-service",
       "item": [
         {
-          "name": "Prendre un rendez-vous",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "name": "Préparation",
+          "item": [
+            {
+              "name": "Créer le patient du rendez-vous",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{patientUrl}}/patients",
+                  "host": [
+                    "{{patientUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nom\": \"Haddad\",\n  \"prenom\": \"Sarra\",\n  \"cin\": \"{{cinRdv}}\",\n  \"telephone\": \"55443322\",\n  \"email\": \"sarra@mail.tn\",\n  \"dateNaissance\": \"1990-03-21\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Date locale au format attendu par Spring : 2026-11-25T09:30:00",
-                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
-                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
-                  "// Creneau aleatoire (evite les conflits entre executions) et date dans 10 jours",
-                  "pm.collectionVariables.set(\"creneauRdv\", 100000 + Math.floor(Math.random() * 900000));",
-                  "const d = new Date(); d.setDate(d.getDate() + 10); d.setHours(9, 30, 0, 0);",
-                  "pm.collectionVariables.set(\"dateRdv\", fmt(d));"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Rendez-vous planifié : 201\", () => pm.response.to.have.status(201));",
-                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId\", pm.response.json().id);",
-                  "pm.test(\"Statut PLANIFIE\", () => pm.expect(pm.response.json().statut).to.eql(\"PLANIFIE\"));",
-                  "pm.test(\"Id MongoDB de 24 caractères\", () => pm.expect(pm.response.json().id).to.have.lengthOf(24));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Prendre le même créneau (déjà pris)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Créneau déjà pris : 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Prendre un rendez-vous invalide",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"medecinId\": 1,\n  \"creneauId\": 5,\n  \"dateHeure\": \"2025-01-01T10:00:00\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Données invalides : 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erreurs sur patientId et dateHeure\", () => pm.expect(pm.response.json()).to.include.all.keys(\"patientId\", \"dateHeure\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Historique du patient",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/patient/1",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "patient",
-                "1"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Historique : 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Au moins un rendez-vous\", () => pm.expect(pm.response.json().length).to.be.above(0));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Annuler le rendez-vous",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "{{rdvId}}",
-                "annuler"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Rendez-vous annulé : 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Statut ANNULE\", () => pm.expect(pm.response.json().statut).to.eql(\"ANNULE\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Annuler à nouveau (déjà annulé)",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "{{rdvId}}",
-                "annuler"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Déjà annulé : 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Reprendre le créneau libéré",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Créneau de nouveau disponible : 201\", () => pm.response.to.have.status(201));",
-                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId2\", pm.response.json().id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Terminer le rendez-vous",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/terminer",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "{{rdvId2}}",
-                "terminer"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Rendez-vous terminé : 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Statut TERMINE\", () => pm.expect(pm.response.json().statut).to.eql(\"TERMINE\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Annuler un rendez-vous terminé",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/annuler",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "{{rdvId2}}",
-                "annuler"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Terminé non annulable : 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Lister les rendez-vous annulés",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous?statut=ANNULE",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ],
-              "query": [
+              },
+              "event": [
                 {
-                  "key": "statut",
-                  "value": "ANNULE"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Liste filtrée : 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Contient le rendez-vous annulé\", () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get(\"rdvId\")));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Prendre un rendez-vous dans 2 heures",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauProche}},\n  \"dateHeure\": \"{{dateProche}}\",\n  \"motif\": \"Rendez-vous dans 2 heures\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Date locale au format attendu par Spring : 2026-11-25T09:30:00",
-                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
-                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
-                  "pm.collectionVariables.set(\"creneauProche\", 100000 + Math.floor(Math.random() * 900000));",
-                  "pm.collectionVariables.set(\"dateProche\", fmt(new Date(Date.now() + 2 * 3600 * 1000)));"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Rendez-vous proche planifié : 201\", () => pm.response.to.have.status(201));",
-                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvProcheId\", pm.response.json().id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Annuler moins de 24 h avant",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvProcheId}}/annuler",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "{{rdvProcheId}}",
-                "annuler"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Règle des 24 h : 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Rendez-vous introuvable",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous/000000000000000000000000",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous",
-                "000000000000000000000000"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Introuvable : 404\", () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Filtre avec un statut inconnu",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{rendezvousUrl}}/rendezvous?statut=XYZ",
-              "host": [
-                "{{rendezvousUrl}}"
-              ],
-              "path": [
-                "rendezvous"
-              ],
-              "query": [
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"cinRdv\", String(Math.floor(10000000 + Math.random() * 90000000)));"
+                    ]
+                  }
+                },
                 {
-                  "key": "statut",
-                  "value": "XYZ"
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Patient créé : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"patientRdvId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un créneau dans 10 jours",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{debutRdv}}\",\n  \"fin\": \"{{finRdv}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                      "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                      "const d = new Date(); d.setDate(d.getDate() + 10); d.setHours(14, 0, 0, 0);",
+                      "pm.collectionVariables.set(\"debutRdv\", fmt(d));",
+                      "d.setMinutes(30); pm.collectionVariables.set(\"finRdv\", fmt(d));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau créé : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"creneauRdvId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un créneau dans 2 heures",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{medecinUrl}}/medecins/{{medecinId}}/creneaux",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "medecins",
+                    "{{medecinId}}",
+                    "creneaux"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"debut\": \"{{debutProche}}\",\n  \"fin\": \"{{finProche}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                      "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                      "const d = new Date(Date.now() + 2 * 3600 * 1000); d.setSeconds(0, 0);",
+                      "pm.collectionVariables.set(\"debutProche\", fmt(d));",
+                      "pm.collectionVariables.set(\"finProche\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau proche créé : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"creneauProcheId\", pm.response.json().id);"
+                    ]
+                  }
                 }
               ]
             }
-          },
-          "event": [
+          ]
+        },
+        {
+          "name": "Prise de rendez-vous",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Statut inconnu : 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
+              "name": "Prendre un rendez-vous",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": {{patientRdvId}},\n  \"creneauId\": {{creneauRdvId}},\n  \"motif\": \"Consultation de contrôle\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Rendez-vous planifié : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId\", pm.response.json().id);",
+                      "pm.test(\"Statut PLANIFIE\", () => pm.expect(pm.response.json().statut).to.eql(\"PLANIFIE\"));",
+                      "pm.test(\"Médecin et date remplis depuis le créneau\", () => { const r = pm.response.json();",
+                      "  pm.expect(r.medecinId).to.eql(Number(pm.collectionVariables.get(\"medecinId\")));",
+                      "  pm.expect(r.dateHeure).to.include(pm.collectionVariables.get(\"debutRdv\").substring(0, 16)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Le créneau est réservé dans medecin-service",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauRdvId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauRdvId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau lu : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Créneau plus disponible\", () => pm.expect(pm.response.json().disponible).to.be.false);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prendre le même créneau (déjà réservé)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": {{patientRdvId}},\n  \"creneauId\": {{creneauRdvId}},\n  \"motif\": \"Consultation de contrôle\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau indisponible : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Patient inexistant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": 999999,\n  \"creneauId\": {{creneauProcheId}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Patient introuvable : 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créneau inexistant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": {{patientRdvId}},\n  \"creneauId\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau introuvable : 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Données manquantes",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"motif\": \"Sans patient ni créneau\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Données invalides : 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Erreurs sur patientId et creneauId\", () => pm.expect(pm.response.json()).to.include.all.keys(\"patientId\", \"creneauId\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Historique du patient",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/patient/{{patientRdvId}}",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "patient",
+                    "{{patientRdvId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Historique : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Un rendez-vous\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Annulation",
+          "item": [
+            {
+              "name": "Annuler le rendez-vous",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvId}}",
+                    "annuler"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Rendez-vous annulé : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Statut ANNULE\", () => pm.expect(pm.response.json().statut).to.eql(\"ANNULE\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Le créneau est libéré dans medecin-service",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{medecinUrl}}/creneaux/{{creneauRdvId}}",
+                  "host": [
+                    "{{medecinUrl}}"
+                  ],
+                  "path": [
+                    "creneaux",
+                    "{{creneauRdvId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau lu : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Créneau de nouveau disponible\", () => pm.expect(pm.response.json().disponible).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Annuler à nouveau (déjà annulé)",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvId}}",
+                    "annuler"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Déjà annulé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prendre un rendez-vous dans 2 heures",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": {{patientRdvId}},\n  \"creneauId\": {{creneauProcheId}},\n  \"motif\": \"Rendez-vous dans 2 heures\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Rendez-vous proche planifié : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvProcheId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Annuler moins de 24 h avant",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvProcheId}}/annuler",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvProcheId}}",
+                    "annuler"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Règle des 24 h : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Consultation et facture automatique",
+          "item": [
+            {
+              "name": "Reprendre le créneau libéré",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": {{patientRdvId}},\n  \"creneauId\": {{creneauRdvId}},\n  \"motif\": \"Consultation de contrôle\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Créneau repris : 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId2\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Terminer le rendez-vous",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/terminer",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvId2}}",
+                    "terminer"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Rendez-vous terminé : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Statut TERMINE\", () => pm.expect(pm.response.json().statut).to.eql(\"TERMINE\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Terminer à nouveau",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/terminer",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvId2}}",
+                    "terminer"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Déjà terminé : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Annuler un rendez-vous terminé",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/annuler",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "{{rdvId2}}",
+                    "annuler"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Terminé non annulable : 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lister les rendez-vous annulés",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous?statut=ANNULE",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ],
+                  "query": [
+                    {
+                      "key": "statut",
+                      "value": "ANNULE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Liste filtrée : 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Contient le rendez-vous annulé\", () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get(\"rdvId\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rendez-vous introuvable",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous/000000000000000000000000",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous",
+                    "000000000000000000000000"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Introuvable : 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Filtre avec un statut inconnu",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{rendezvousUrl}}/rendezvous?statut=XYZ",
+                  "host": [
+                    "{{rendezvousUrl}}"
+                  ],
+                  "path": [
+                    "rendezvous"
+                  ],
+                  "query": [
+                    {
+                      "key": "statut",
+                      "value": "XYZ"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut inconnu : 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
@@ -1604,32 +1932,20 @@
       "name": "4. facturation-service",
       "item": [
         {
-          "name": "Émettre la facture du rendez-vous terminé",
+          "name": "Facture créée automatiquement à la fin du rendez-vous",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{facturationUrl}}/factures",
+              "raw": "{{facturationUrl}}/factures/rendezvous/{{rdvId2}}",
               "host": [
                 "{{facturationUrl}}"
               ],
               "path": [
-                "factures"
+                "factures",
+                "rendezvous",
+                "{{rdvId2}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"rendezVousId\": \"{{rdvId2}}\",\n  \"patientId\": 1,\n  \"montant\": 80.00\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "event": [
@@ -1638,10 +1954,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Facture émise : 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Facture trouvée : 200\", () => pm.response.to.have.status(200));",
                   "if (pm.response.code < 300) pm.collectionVariables.set(\"factureId\", pm.response.json().id);",
                   "pm.test(\"Statut IMPAYEE\", () => pm.expect(pm.response.json().statut).to.eql(\"IMPAYEE\"));",
-                  "pm.test(\"Pas encore de paiement\", () => pm.expect(pm.response.json().modePaiement).to.be.null);"
+                  "pm.test(\"Montant = tarif de la spécialité (80)\", () => pm.expect(Number(pm.response.json().montant)).to.eql(80));",
+                  "pm.test(\"Bon patient\", () => pm.expect(pm.response.json().patientId).to.eql(Number(pm.collectionVariables.get(\"patientRdvId\"))));"
                 ]
               }
             }
@@ -1668,7 +1985,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rendezVousId\": \"{{rdvId2}}\",\n  \"patientId\": 1,\n  \"montant\": 80.00\n}",
+              "raw": "{\n  \"rendezVousId\": \"{{rdvId2}}\",\n  \"patientId\": {{patientRdvId}},\n  \"montant\": 80.00\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1832,48 +2149,19 @@
           ]
         },
         {
-          "name": "Facture d'un rendez-vous",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{facturationUrl}}/factures/rendezvous/{{rdvId2}}",
-              "host": [
-                "{{facturationUrl}}"
-              ],
-              "path": [
-                "factures",
-                "rendezvous",
-                "{{rdvId2}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Facture trouvée : 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Factures du patient",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{facturationUrl}}/factures/patient/1",
+              "raw": "{{facturationUrl}}/factures/patient/{{patientRdvId}}",
               "host": [
                 "{{facturationUrl}}"
               ],
               "path": [
                 "factures",
                 "patient",
-                "1"
+                "{{patientRdvId}}"
               ]
             }
           },
@@ -1884,7 +2172,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Factures du patient : 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Au moins une facture\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                  "pm.test(\"Une facture\", () => pm.expect(pm.response.json().length).to.eql(1));"
                 ]
               }
             }
@@ -1924,11 +2212,11 @@
   "variable": [
     {
       "key": "patientUrl",
-      "value": "http://localhost:8081"
+      "value": "http://localhost:8080"
     },
     {
       "key": "medecinUrl",
-      "value": "http://localhost:8082"
+      "value": "http://localhost:8080"
     },
     {
       "key": "cin",
@@ -1960,19 +2248,11 @@
     },
     {
       "key": "rendezvousUrl",
-      "value": "http://localhost:8083"
+      "value": "http://localhost:8080"
     },
     {
       "key": "facturationUrl",
-      "value": "http://localhost:8084"
-    },
-    {
-      "key": "creneauRdv",
-      "value": ""
-    },
-    {
-      "key": "dateRdv",
-      "value": ""
+      "value": "http://localhost:8080"
     },
     {
       "key": "rdvId",
@@ -1983,19 +2263,43 @@
       "value": ""
     },
     {
-      "key": "creneauProche",
-      "value": ""
-    },
-    {
-      "key": "dateProche",
-      "value": ""
-    },
-    {
       "key": "rdvProcheId",
       "value": ""
     },
     {
       "key": "factureId",
+      "value": ""
+    },
+    {
+      "key": "cinRdv",
+      "value": ""
+    },
+    {
+      "key": "patientRdvId",
+      "value": ""
+    },
+    {
+      "key": "debutRdv",
+      "value": ""
+    },
+    {
+      "key": "finRdv",
+      "value": ""
+    },
+    {
+      "key": "creneauRdvId",
+      "value": ""
+    },
+    {
+      "key": "debutProche",
+      "value": ""
+    },
+    {
+      "key": "finProche",
+      "value": ""
+    },
+    {
+      "key": "creneauProcheId",
       "value": ""
     }
   ]

@@ -1,5 +1,6 @@
 package com.medibook.rendezvous.web.controller;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,6 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.medibook.rendezvous.clients.FacturationClient;
+import com.medibook.rendezvous.clients.MedecinClient;
+import com.medibook.rendezvous.clients.PatientClient;
+import com.medibook.rendezvous.clients.dto.CreneauDto;
+import com.medibook.rendezvous.clients.dto.FactureRequest;
 import com.medibook.rendezvous.exceptions.BusinessRuleException;
 import com.medibook.rendezvous.exceptions.NoSuchElementFoundException;
 import com.medibook.rendezvous.model.RendezVous;
@@ -37,6 +43,9 @@ public class RendezVousController {
     private static final int DELAI_ANNULATION_HEURES = 24;
 
     private final RendezVousRepository repo;
+    private final PatientClient patientClient;
+    private final MedecinClient medecinClient;
+    private final FacturationClient facturationClient;
 
     @Operation(summary = "Lister les rendez-vous",
                description = "Filtre optionnel par statut : /rendezvous?statut=PLANIFIE")
@@ -62,8 +71,7 @@ public class RendezVousController {
         return trouver(id);
     }
 
-    @Operation(summary = "Historique des rendez-vous d'un patient",
-               description = "Du plus récent au plus ancien")
+    @Operation(summary = "Historique des rendez-vous d'un patient", description = "Du plus récent au plus ancien")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Rendez-vous du patient")
     })
@@ -72,8 +80,7 @@ public class RendezVousController {
         return repo.findByPatientIdOrderByDateHeureDesc(patientId);
     }
 
-    @Operation(summary = "Planning d'un médecin",
-               description = "Du plus proche au plus lointain")
+    @Operation(summary = "Planning d'un médecin", description = "Du plus proche au plus lointain")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Rendez-vous du médecin")
     })
@@ -83,29 +90,48 @@ public class RendezVousController {
     }
 
     @Operation(summary = "Prendre un rendez-vous",
-               description = "Refusé si le créneau a déjà un rendez-vous planifié")
+               description = "Vérifie le patient, réserve le créneau dans medecin-service ; "
+                           + "le médecin et la date sont repris du créneau")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Rendez-vous planifié"),
         @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
-        @ApiResponse(responseCode = "409", description = "Créneau déjà pris", content = @Content)
+        @ApiResponse(responseCode = "404", description = "Patient ou créneau introuvable", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Créneau indisponible ou passé", content = @Content),
+        @ApiResponse(responseCode = "503", description = "Un service est indisponible", content = @Content)
     })
     @PostMapping
     public ResponseEntity<RendezVous> prendre(@Valid @RequestBody RendezVous rdv) {
-        if (repo.existsByCreneauIdAndStatut(rdv.getCreneauId(), StatutRendezVous.PLANIFIE)) {
-            throw new BusinessRuleException("Ce créneau a déjà un rendez-vous planifié");
+        // 1. Le patient existe-t-il ? (404 transmis par patient-service sinon)
+        patientClient.trouverPatient(rdv.getPatientId());
+
+        // 2. Le créneau existe-t-il, est-il libre et dans le futur ?
+        CreneauDto creneau = medecinClient.trouverCreneau(rdv.getCreneauId());
+        if (!creneau.disponible()) {
+            throw new BusinessRuleException("Ce créneau n'est plus disponible");
         }
+        if (creneau.debut().isBefore(LocalDateTime.now())) {
+            throw new BusinessRuleException("Ce créneau est déjà passé");
+        }
+
+        // 3. Réserver le créneau (409 si quelqu'un l'a pris entre-temps)
+        medecinClient.reserverCreneau(creneau.id());
+
+        // 4. Enregistrer le rendez-vous avec les informations du créneau
         rdv.setId(null);
+        rdv.setMedecinId(creneau.medecin().id());
+        rdv.setDateHeure(creneau.debut());
         rdv.setStatut(StatutRendezVous.PLANIFIE);
         rdv.setDateCreation(LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(rdv));
     }
 
     @Operation(summary = "Annuler un rendez-vous",
-               description = "Possible uniquement pour un rendez-vous planifié, au plus tard 24 h avant")
+               description = "Au plus tard 24 h avant ; libère le créneau dans medecin-service")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Rendez-vous annulé"),
         @ApiResponse(responseCode = "404", description = "Rendez-vous introuvable", content = @Content),
-        @ApiResponse(responseCode = "409", description = "Rendez-vous non planifié ou moins de 24 h avant", content = @Content)
+        @ApiResponse(responseCode = "409", description = "Rendez-vous non planifié ou moins de 24 h avant", content = @Content),
+        @ApiResponse(responseCode = "503", description = "medecin-service indisponible", content = @Content)
     })
     @PutMapping("/{id}/annuler")
     public RendezVous annuler(@PathVariable String id) {
@@ -116,21 +142,32 @@ public class RendezVousController {
             throw new BusinessRuleException("Annulation impossible moins de "
                     + DELAI_ANNULATION_HEURES + " h avant le rendez-vous");
         }
+        medecinClient.libererCreneau(rdv.getCreneauId());
         rdv.setStatut(StatutRendezVous.ANNULE);
         return repo.save(rdv);
     }
 
     @Operation(summary = "Terminer un rendez-vous",
-               description = "Marque la consultation comme effectuée (déclenchera la facture plus tard)")
+               description = "Émet automatiquement la facture au tarif de la spécialité du médecin")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Rendez-vous terminé"),
+        @ApiResponse(responseCode = "200", description = "Rendez-vous terminé et facture émise"),
         @ApiResponse(responseCode = "404", description = "Rendez-vous introuvable", content = @Content),
-        @ApiResponse(responseCode = "409", description = "Rendez-vous non planifié", content = @Content)
+        @ApiResponse(responseCode = "409", description = "Rendez-vous non planifié ou déjà facturé", content = @Content),
+        @ApiResponse(responseCode = "503", description = "medecin-service ou facturation-service indisponible", content = @Content)
     })
     @PutMapping("/{id}/terminer")
     public RendezVous terminer(@PathVariable String id) {
         RendezVous rdv = trouver(id);
         verifierPlanifie(rdv);
+
+        // 1. Le tarif : créneau -> médecin -> spécialité
+        CreneauDto creneau = medecinClient.trouverCreneau(rdv.getCreneauId());
+        BigDecimal tarif = creneau.medecin().specialite().tarif();
+
+        // 2. Émettre la facture AVANT de changer le statut
+        facturationClient.emettreFacture(new FactureRequest(rdv.getId(), rdv.getPatientId(), tarif));
+
+        // 3. Le rendez-vous est terminé
         rdv.setStatut(StatutRendezVous.TERMINE);
         return repo.save(rdv);
     }
