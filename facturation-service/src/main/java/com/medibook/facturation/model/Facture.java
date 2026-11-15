@@ -10,9 +10,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,15 +28,11 @@ public class Facture {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "L'id du rendez-vous est obligatoire")
     @Column(unique = true, length = 24)
     private String rendezVousId;
 
-    @NotNull(message = "L'id du patient est obligatoire")
     private Long patientId;
 
-    @NotNull(message = "Le montant est obligatoire")
-    @Positive(message = "Le montant doit être positif")
     @Column(precision = 8, scale = 2)
     private BigDecimal montant;
 

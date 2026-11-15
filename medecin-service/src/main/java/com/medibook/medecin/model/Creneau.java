@@ -2,17 +2,12 @@ package com.medibook.medecin.model;
 
 import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,11 +26,8 @@ public class Creneau {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "La date de début est obligatoire")
-    @Future(message = "Le créneau doit être dans le futur")
     private LocalDateTime debut;
 
-    @NotNull(message = "La date de fin est obligatoire")
     private LocalDateTime fin;
 
     @Builder.Default
@@ -44,10 +36,4 @@ public class Creneau {
     @ManyToOne
     @JoinColumn(name = "medecin_id", nullable = false)
     private Medecin medecin;
-
-    @JsonIgnore
-    @AssertTrue(message = "L'heure de fin doit être après l'heure de début")
-    public boolean isPlageValide() {
-        return debut == null || fin == null || fin.isAfter(debut);
-    }
 }

@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,18 +22,14 @@ public class RendezVous {
     @Id
     private String id;
 
-    @NotNull(message = "L'id du patient est obligatoire")
     private Long patientId;
 
     private Long medecinId;
 
-    @NotNull(message = "L'id du créneau est obligatoire")
     private Long creneauId;
-
 
     private LocalDateTime dateHeure;
 
-    @Size(max = 255, message = "Le motif ne doit pas dépasser 255 caractères")
     private String motif;
 
     private StatutRendezVous statut;

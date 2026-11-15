@@ -19,6 +19,7 @@ import com.medibook.medecin.model.Creneau;
 import com.medibook.medecin.model.Medecin;
 import com.medibook.medecin.repositories.CreneauRepository;
 import com.medibook.medecin.repositories.MedecinRepository;
+import com.medibook.medecin.web.dto.CreneauRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -45,20 +46,17 @@ public class CreneauController {
         @ApiResponse(responseCode = "409", description = "Chevauchement avec un créneau existant", content = @Content)
     })
     @PostMapping("/medecins/{medecinId}/creneaux")
-    public ResponseEntity<Creneau> ajouter(@PathVariable Long medecinId, @Valid @RequestBody Creneau creneau) {
+    public ResponseEntity<Creneau> ajouter(@PathVariable Long medecinId, @Valid @RequestBody CreneauRequest request) {
         Medecin medecin = medecinRepo.findById(medecinId)
                 .orElseThrow(() -> new NoSuchElementFoundException("Médecin introuvable avec l'id " + medecinId));
 
         boolean chevauche = creneauRepo.existsByMedecinIdAndDebutBeforeAndFinAfter(
-                medecinId, creneau.getFin(), creneau.getDebut());
+                medecinId, request.fin(), request.debut());
         if (chevauche) {
             throw new BusinessRuleException("Ce créneau chevauche un créneau existant du médecin");
         }
 
-        creneau.setId(null);
-        creneau.setMedecin(medecin);
-        creneau.setDisponible(true);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creneauRepo.save(creneau));
+        return ResponseEntity.status(HttpStatus.CREATED).body(creneauRepo.save(request.toCreneau(medecin)));
     }
 
     @Operation(summary = "Lister les créneaux d'un médecin",

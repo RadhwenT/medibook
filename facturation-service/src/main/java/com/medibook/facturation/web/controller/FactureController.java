@@ -21,6 +21,7 @@ import com.medibook.facturation.model.Facture;
 import com.medibook.facturation.model.ModePaiement;
 import com.medibook.facturation.model.StatutFacture;
 import com.medibook.facturation.repositories.FactureRepository;
+import com.medibook.facturation.web.dto.EmettreFactureRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -83,22 +84,20 @@ public class FactureController {
     }
 
     @Operation(summary = "Émettre une facture",
-               description = "Une seule facture par rendez-vous (sera appelé automatiquement par rendezvous-service plus tard)")
+               description = "Une seule facture par rendez-vous ; appelé automatiquement par rendezvous-service à la fin d'une consultation")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Facture émise"),
         @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
         @ApiResponse(responseCode = "409", description = "Ce rendez-vous a déjà une facture", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Facture> emettre(@Valid @RequestBody Facture facture) {
-        if (repo.existsByRendezVousId(facture.getRendezVousId())) {
-            throw new ResourceAlreadyExistsException("Le rendez-vous " + facture.getRendezVousId() + " a déjà une facture");
+    public ResponseEntity<Facture> emettre(@Valid @RequestBody EmettreFactureRequest request) {
+        if (repo.existsByRendezVousId(request.rendezVousId())) {
+            throw new ResourceAlreadyExistsException("Le rendez-vous " + request.rendezVousId() + " a déjà une facture");
         }
-        facture.setId(null);
+        Facture facture = request.toFacture();
         facture.setStatut(StatutFacture.IMPAYEE);
         facture.setDateEmission(LocalDateTime.now());
-        facture.setDatePaiement(null);
-        facture.setModePaiement(null);
         return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(facture));
     }
 

@@ -543,7 +543,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nom\": \"Trabelsi\",\n  \"prenom\": \"Sami\",\n  \"telephone\": \"22334455\",\n  \"email\": \"sami@clinique.tn\",\n  \"specialite\": {\n    \"id\": {{specialiteId}}\n  }\n}",
+                  "raw": "{\n  \"nom\": \"Trabelsi\",\n  \"prenom\": \"Sami\",\n  \"telephone\": \"22334455\",\n  \"email\": \"sami@clinique.tn\",\n  \"specialiteId\": {{specialiteId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -586,7 +586,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nom\": \"Test\",\n  \"prenom\": \"Erreur\",\n  \"telephone\": \"22334455\",\n  \"specialite\": {\n    \"id\": 999999\n  }\n}",
+                  "raw": "{\n  \"nom\": \"Test\",\n  \"prenom\": \"Erreur\",\n  \"telephone\": \"22334455\",\n  \"specialiteId\": 999999\n}",
                   "options": {
                     "raw": {
                       "language": "json"

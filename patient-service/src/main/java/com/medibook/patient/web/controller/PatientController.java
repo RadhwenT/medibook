@@ -18,6 +18,7 @@ import com.medibook.patient.exceptions.NoSuchElementFoundException;
 import com.medibook.patient.exceptions.ResourceAlreadyExistsException;
 import com.medibook.patient.model.Patient;
 import com.medibook.patient.repositories.PatientRepository;
+import com.medibook.patient.web.dto.PatientRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -83,12 +84,11 @@ public class PatientController {
         @ApiResponse(responseCode = "409", description = "CIN déjà utilisé", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Patient> ajouter(@Valid @RequestBody Patient patient) {
-        if (repo.existsByCin(patient.getCin())) {
-            throw new ResourceAlreadyExistsException("Un patient avec le CIN " + patient.getCin() + " existe déjà");
+    public ResponseEntity<Patient> ajouter(@Valid @RequestBody PatientRequest request) {
+        if (repo.existsByCin(request.cin())) {
+            throw new ResourceAlreadyExistsException("Un patient avec le CIN " + request.cin() + " existe déjà");
         }
-        patient.setId(null);
-        Patient enregistre = repo.save(patient);
+        Patient enregistre = repo.save(request.toPatient());
         return ResponseEntity.status(HttpStatus.CREATED).body(enregistre);
     }
 
@@ -100,15 +100,16 @@ public class PatientController {
         @ApiResponse(responseCode = "409", description = "CIN déjà utilisé par un autre patient", content = @Content)
     })
     @PutMapping("/{id}")
-    public Patient modifier(@PathVariable Long id, @Valid @RequestBody Patient patient) {
+    public Patient modifier(@PathVariable Long id, @Valid @RequestBody PatientRequest request) {
         if (!repo.existsById(id)) {
             throw new NoSuchElementFoundException("Patient introuvable avec l'id " + id);
         }
-        repo.findByCin(patient.getCin())
+        repo.findByCin(request.cin())
                 .filter(autre -> !autre.getId().equals(id))
                 .ifPresent(autre -> {
-                    throw new ResourceAlreadyExistsException("Le CIN " + patient.getCin() + " appartient déjà à un autre patient");
+                    throw new ResourceAlreadyExistsException("Le CIN " + request.cin() + " appartient déjà à un autre patient");
                 });
+        Patient patient = request.toPatient();
         patient.setId(id);
         return repo.save(patient);
     }

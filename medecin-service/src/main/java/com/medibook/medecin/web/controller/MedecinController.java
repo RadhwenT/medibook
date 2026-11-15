@@ -21,6 +21,7 @@ import com.medibook.medecin.model.Specialite;
 import com.medibook.medecin.repositories.CreneauRepository;
 import com.medibook.medecin.repositories.MedecinRepository;
 import com.medibook.medecin.repositories.SpecialiteRepository;
+import com.medibook.medecin.web.dto.MedecinRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -74,17 +75,15 @@ public class MedecinController {
     }
 
     @Operation(summary = "Ajouter un médecin",
-               description = "La spécialité est indiquée par son id : \"specialite\": {\"id\": 1}")
+               description = "La spécialité est indiquée par son id (specialiteId)")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Médecin créé"),
         @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
-        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content),
-        @ApiResponse(responseCode = "409", description = "Id de la spécialité manquant", content = @Content)
+        @ApiResponse(responseCode = "404", description = "Spécialité introuvable", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Medecin> ajouter(@Valid @RequestBody Medecin medecin) {
-        medecin.setSpecialite(chargerSpecialite(medecin.getSpecialite()));
-        medecin.setId(null);
+    public ResponseEntity<Medecin> ajouter(@Valid @RequestBody MedecinRequest request) {
+        Medecin medecin = request.toMedecin(chargerSpecialite(request.specialiteId()));
         return ResponseEntity.status(HttpStatus.CREATED).body(medecinRepo.save(medecin));
     }
 
@@ -92,13 +91,12 @@ public class MedecinController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Médecin modifié"),
         @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
-        @ApiResponse(responseCode = "404", description = "Médecin ou spécialité introuvable", content = @Content),
-        @ApiResponse(responseCode = "409", description = "Id de la spécialité manquant", content = @Content)
+        @ApiResponse(responseCode = "404", description = "Médecin ou spécialité introuvable", content = @Content)
     })
     @PutMapping("/{id}")
-    public Medecin modifier(@PathVariable Long id, @Valid @RequestBody Medecin medecin) {
+    public Medecin modifier(@PathVariable Long id, @Valid @RequestBody MedecinRequest request) {
         afficher(id);
-        medecin.setSpecialite(chargerSpecialite(medecin.getSpecialite()));
+        Medecin medecin = request.toMedecin(chargerSpecialite(request.specialiteId()));
         medecin.setId(id);
         return medecinRepo.save(medecin);
     }
@@ -120,12 +118,8 @@ public class MedecinController {
         return ResponseEntity.noContent().build();
     }
 
-    // Recharge la spécialité complète depuis la base à partir de l'id reçu dans le JSON
-    private Specialite chargerSpecialite(Specialite specialiteRecue) {
-        Long specialiteId = specialiteRecue.getId();
-        if (specialiteId == null) {
-            throw new BusinessRuleException("L'id de la spécialité est obligatoire");
-        }
+    // Charge la spécialité complète depuis la base à partir de l'id reçu dans le JSON
+    private Specialite chargerSpecialite(Long specialiteId) {
         return specialiteRepo.findById(specialiteId)
                 .orElseThrow(() -> new NoSuchElementFoundException("Spécialité introuvable avec l'id " + specialiteId));
     }

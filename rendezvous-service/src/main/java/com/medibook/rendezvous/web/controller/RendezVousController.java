@@ -25,6 +25,7 @@ import com.medibook.rendezvous.exceptions.NoSuchElementFoundException;
 import com.medibook.rendezvous.model.RendezVous;
 import com.medibook.rendezvous.model.StatutRendezVous;
 import com.medibook.rendezvous.repositories.RendezVousRepository;
+import com.medibook.rendezvous.web.dto.PrendreRendezVousRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -100,12 +101,12 @@ public class RendezVousController {
         @ApiResponse(responseCode = "503", description = "Un service est indisponible", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<RendezVous> prendre(@Valid @RequestBody RendezVous rdv) {
+    public ResponseEntity<RendezVous> prendre(@Valid @RequestBody PrendreRendezVousRequest request) {
         // 1. Le patient existe-t-il ? (404 transmis par patient-service sinon)
-        patientClient.trouverPatient(rdv.getPatientId());
+        patientClient.trouverPatient(request.patientId());
 
         // 2. Le créneau existe-t-il, est-il libre et dans le futur ?
-        CreneauDto creneau = medecinClient.trouverCreneau(rdv.getCreneauId());
+        CreneauDto creneau = medecinClient.trouverCreneau(request.creneauId());
         if (!creneau.disponible()) {
             throw new BusinessRuleException("Ce créneau n'est plus disponible");
         }
@@ -117,11 +118,15 @@ public class RendezVousController {
         medecinClient.reserverCreneau(creneau.id());
 
         // 4. Enregistrer le rendez-vous avec les informations du créneau
-        rdv.setId(null);
-        rdv.setMedecinId(creneau.medecin().id());
-        rdv.setDateHeure(creneau.debut());
-        rdv.setStatut(StatutRendezVous.PLANIFIE);
-        rdv.setDateCreation(LocalDateTime.now());
+        RendezVous rdv = RendezVous.builder()
+                .patientId(request.patientId())
+                .creneauId(creneau.id())
+                .medecinId(creneau.medecin().id())
+                .dateHeure(creneau.debut())
+                .motif(request.motif())
+                .statut(StatutRendezVous.PLANIFIE)
+                .dateCreation(LocalDateTime.now())
+                .build();
         return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(rdv));
     }
 

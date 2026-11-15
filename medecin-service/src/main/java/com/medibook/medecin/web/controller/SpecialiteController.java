@@ -19,6 +19,7 @@ import com.medibook.medecin.exceptions.ResourceAlreadyExistsException;
 import com.medibook.medecin.model.Specialite;
 import com.medibook.medecin.repositories.MedecinRepository;
 import com.medibook.medecin.repositories.SpecialiteRepository;
+import com.medibook.medecin.web.dto.SpecialiteRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -64,12 +65,11 @@ public class SpecialiteController {
         @ApiResponse(responseCode = "409", description = "Spécialité déjà existante", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Specialite> ajouter(@Valid @RequestBody Specialite specialite) {
-        if (specialiteRepo.existsByNomIgnoreCase(specialite.getNom())) {
-            throw new ResourceAlreadyExistsException("La spécialité " + specialite.getNom() + " existe déjà");
+    public ResponseEntity<Specialite> ajouter(@Valid @RequestBody SpecialiteRequest request) {
+        if (specialiteRepo.existsByNomIgnoreCase(request.nom())) {
+            throw new ResourceAlreadyExistsException("La spécialité " + request.nom() + " existe déjà");
         }
-        specialite.setId(null);
-        return ResponseEntity.status(HttpStatus.CREATED).body(specialiteRepo.save(specialite));
+        return ResponseEntity.status(HttpStatus.CREATED).body(specialiteRepo.save(request.toSpecialite()));
     }
 
     @Operation(summary = "Modifier une spécialité")
@@ -80,12 +80,13 @@ public class SpecialiteController {
         @ApiResponse(responseCode = "409", description = "Nom de spécialité déjà utilisé", content = @Content)
     })
     @PutMapping("/{id}")
-    public Specialite modifier(@PathVariable Long id, @Valid @RequestBody Specialite specialite) {
+    public Specialite modifier(@PathVariable Long id, @Valid @RequestBody SpecialiteRequest request) {
         Specialite existante = afficher(id);
-        boolean nomChange = !existante.getNom().equalsIgnoreCase(specialite.getNom());
-        if (nomChange && specialiteRepo.existsByNomIgnoreCase(specialite.getNom())) {
-            throw new ResourceAlreadyExistsException("La spécialité " + specialite.getNom() + " existe déjà");
+        boolean nomChange = !existante.getNom().equalsIgnoreCase(request.nom());
+        if (nomChange && specialiteRepo.existsByNomIgnoreCase(request.nom())) {
+            throw new ResourceAlreadyExistsException("La spécialité " + request.nom() + " existe déjà");
         }
+        Specialite specialite = request.toSpecialite();
         specialite.setId(id);
         return specialiteRepo.save(specialite);
     }

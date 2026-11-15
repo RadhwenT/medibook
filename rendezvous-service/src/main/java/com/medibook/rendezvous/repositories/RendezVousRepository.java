@@ -15,5 +15,4 @@ public interface RendezVousRepository extends MongoRepository<RendezVous, String
 
     List<RendezVous> findByStatut(StatutRendezVous statut);
 
-    boolean existsByCreneauIdAndStatut(Long creneauId, StatutRendezVous statut);
 }
