@@ -1,6 +1,20 @@
-# MediBook - Bases de données (phase 0)
-# Les microservices seront ajoutés à ce fichier en phase 5.
+# MediBook - Application complete : 4 bases + 7 microservices + Adminer
 # Lancement : docker compose up -d
+# Apres modification du code : reconstruire le .jar (STS), puis
+#   docker compose up -d --build <nom-du-service>
+
+# Variables communes aux 5 services clients du Config Server
+x-spring-env: &spring-env
+  SPRING_PROFILES_ACTIVE: docker
+  CONFIG_SERVER_URL: http://config-service:8888
+  TZ: Africa/Tunis
+
+# Healthcheck commun : le service est pret quand son port HTTP repond
+x-port-check: &port-check
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
 
 services:
 
@@ -93,6 +107,131 @@ services:
     restart: unless-stopped
     ports:
       - "8090:8080"
+    networks:
+      - medibook-net
+
+  # ==================== Infrastructure ====================
+
+  config-service:
+    build: ./config-service
+    image: medibook/config-service
+    container_name: config-service
+    restart: unless-stopped
+    environment:
+      SPRING_CLOUD_CONFIG_SERVER_GIT_URI: file:/config
+      TZ: Africa/Tunis
+    volumes:
+      - ./config-service/src/main/resources/MyConfig:/config
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8888'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  eureka-server:
+    build: ./eureka-server
+    image: medibook/eureka-server
+    container_name: eureka-server
+    restart: unless-stopped
+    environment:
+      TZ: Africa/Tunis
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  # ==================== Services metiers ====================
+
+  patient-service:
+    build: ./patient-service
+    image: medibook/patient-service
+    container_name: patient-service
+    restart: unless-stopped
+    environment: *spring-env
+    ports:
+      - "8081:8081"
+    depends_on:
+      config-service: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      mysql-patient: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8081'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  medecin-service:
+    build: ./medecin-service
+    image: medibook/medecin-service
+    container_name: medecin-service
+    restart: unless-stopped
+    environment: *spring-env
+    ports:
+      - "8082:8082"
+    depends_on:
+      config-service: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      postgres-medecin: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8082'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  rendezvous-service:
+    build: ./rendezvous-service
+    image: medibook/rendezvous-service
+    container_name: rendezvous-service
+    restart: unless-stopped
+    environment: *spring-env
+    ports:
+      - "8083:8083"
+    depends_on:
+      config-service: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      mongo-rendezvous: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8083'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  facturation-service:
+    build: ./facturation-service
+    image: medibook/facturation-service
+    container_name: facturation-service
+    restart: unless-stopped
+    environment: *spring-env
+    ports:
+      - "8084:8084"
+    depends_on:
+      config-service: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      mysql-facturation: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8084'"]
+      <<: *port-check
+    networks:
+      - medibook-net
+
+  # ==================== Point d'entree unique ====================
+
+  api-gateway:
+    build: ./api-gateway
+    image: medibook/api-gateway
+    container_name: api-gateway
+    restart: unless-stopped
+    environment: *spring-env
+    ports:
+      - "8080:8080"
+    depends_on:
+      config-service: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
     networks:
       - medibook-net
 
