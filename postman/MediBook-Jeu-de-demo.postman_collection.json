@@ -1,0 +1,4455 @@
+{
+  "info": {
+    "name": "MediBook - Jeu de démo",
+    "description": "Charge des données de démonstration cohérentes, via la Gateway et les vraies règles métier. À lancer UNE fois sur des bases vides (docker compose down -v puis up -d).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Spécialités (5)",
+      "item": [
+        {
+          "name": "Spécialité : Médecine générale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/specialites",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "specialites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Médecine générale\",\n  \"tarif\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Spécialité : Médecine générale : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"spec_medgen\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spécialité : Cardiologie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/specialites",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "specialites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Cardiologie\",\n  \"tarif\": 80\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Spécialité : Cardiologie : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"spec_cardio\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spécialité : Pédiatrie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/specialites",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "specialites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Pédiatrie\",\n  \"tarif\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Spécialité : Pédiatrie : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"spec_pedia\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spécialité : Dermatologie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/specialites",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "specialites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dermatologie\",\n  \"tarif\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Spécialité : Dermatologie : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"spec_dermato\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spécialité : Gynécologie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/specialites",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "specialites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Gynécologie\",\n  \"tarif\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Spécialité : Gynécologie : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"spec_gyneco\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Médecins (6)",
+      "item": [
+        {
+          "name": "Dr Mohamed Ben Ali",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Ali\",\n  \"prenom\": \"Mohamed\",\n  \"telephone\": \"71234501\",\n  \"email\": \"m.benali@medibook.tn\",\n  \"specialiteId\": {{spec_medgen}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mohamed Ben Ali : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Leila Gharbi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Gharbi\",\n  \"prenom\": \"Leila\",\n  \"telephone\": \"71234502\",\n  \"email\": \"l.gharbi@medibook.tn\",\n  \"specialiteId\": {{spec_medgen}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Leila Gharbi : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Sami Jaziri",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Jaziri\",\n  \"prenom\": \"Sami\",\n  \"telephone\": \"71234503\",\n  \"email\": \"s.jaziri@medibook.tn\",\n  \"specialiteId\": {{spec_cardio}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Sami Jaziri : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Nadia Chaabane",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Chaabane\",\n  \"prenom\": \"Nadia\",\n  \"telephone\": \"71234504\",\n  \"email\": \"n.chaabane@medibook.tn\",\n  \"specialiteId\": {{spec_pedia}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Nadia Chaabane : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m4\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Karim Ayadi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ayadi\",\n  \"prenom\": \"Karim\",\n  \"telephone\": \"71234505\",\n  \"email\": \"k.ayadi@medibook.tn\",\n  \"specialiteId\": {{spec_dermato}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Karim Ayadi : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m5\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ines Mansour",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Mansour\",\n  \"prenom\": \"Ines\",\n  \"telephone\": \"71234506\",\n  \"email\": \"i.mansour@medibook.tn\",\n  \"specialiteId\": {{spec_gyneco}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ines Mansour : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"med_m6\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Créneaux (48 : J+1 et J+2, 9h-11h)",
+      "item": [
+        {
+          "name": "Dr Ben Ali : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ben Ali : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m1}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m1}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ben Ali : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m1_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Gharbi : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m2}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m2}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Gharbi : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m2_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Jaziri : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m3}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m3}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Jaziri : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m3_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Chaabane : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m4}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m4}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Chaabane : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m4_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Ayadi : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m5}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m5}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Ayadi : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m5_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+1 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+1 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j1_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+1 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+1 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j1_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+1 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+1 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j1_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+1 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+1 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j1_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+2 09h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+2 09h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j2_0\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+2 09h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+2 09h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j2_1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+2 10h00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 0, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+2 10h00 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j2_2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dr Mansour : J+2 10h30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/medecins/{{med_m6}}/creneaux",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "medecins",
+                "{{med_m6}}",
+                "creneaux"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debut}}\",\n  \"fin\": \"{{fin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(10, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"debut\", fmt(d));",
+                  "pm.collectionVariables.set(\"fin\", fmt(new Date(d.getTime() + 30 * 60 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dr Mansour : J+2 10h30 : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cr_m6_j2_3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Patients (10)",
+      "item": [
+        {
+          "name": "Amine Ben Salah",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Amine\",\n  \"cin\": \"08123451\",\n  \"telephone\": \"98765401\",\n  \"email\": \"amine.bensalah@mail.tn\",\n  \"dateNaissance\": \"1998-05-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Amine Ben Salah : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sarra Haddad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Haddad\",\n  \"prenom\": \"Sarra\",\n  \"cin\": \"08123452\",\n  \"telephone\": \"98765402\",\n  \"email\": \"sarra.haddad@mail.tn\",\n  \"dateNaissance\": \"1990-03-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sarra Haddad : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Youssef Kammoun",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Kammoun\",\n  \"prenom\": \"Youssef\",\n  \"cin\": \"08123453\",\n  \"telephone\": \"98765403\",\n  \"email\": \"youssef.kammoun@mail.tn\",\n  \"dateNaissance\": \"1985-11-02\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Youssef Kammoun : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mariem Sfaxi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Sfaxi\",\n  \"prenom\": \"Mariem\",\n  \"cin\": \"08123454\",\n  \"telephone\": \"98765404\",\n  \"email\": \"mariem.sfaxi@mail.tn\",\n  \"dateNaissance\": \"2001-07-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mariem Sfaxi : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p4\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ahmed Masmoudi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Masmoudi\",\n  \"prenom\": \"Ahmed\",\n  \"cin\": \"08123455\",\n  \"telephone\": \"98765405\",\n  \"email\": \"ahmed.masmoudi@mail.tn\",\n  \"dateNaissance\": \"1976-01-18\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ahmed Masmoudi : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p5\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rania Bouaziz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Bouaziz\",\n  \"prenom\": \"Rania\",\n  \"cin\": \"08123456\",\n  \"telephone\": \"98765406\",\n  \"email\": \"rania.bouaziz@mail.tn\",\n  \"dateNaissance\": \"1994-09-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rania Bouaziz : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p6\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Omar Triki",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Triki\",\n  \"prenom\": \"Omar\",\n  \"cin\": \"08123457\",\n  \"telephone\": \"98765407\",\n  \"email\": \"omar.triki@mail.tn\",\n  \"dateNaissance\": \"1968-04-25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Omar Triki : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p7\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Yasmine Elloumi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Elloumi\",\n  \"prenom\": \"Yasmine\",\n  \"cin\": \"08123458\",\n  \"telephone\": \"98765408\",\n  \"email\": \"yasmine.elloumi@mail.tn\",\n  \"dateNaissance\": \"2015-12-12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Yasmine Elloumi : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p8\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hichem Feki",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Feki\",\n  \"prenom\": \"Hichem\",\n  \"cin\": \"08123459\",\n  \"telephone\": \"98765409\",\n  \"email\": \"hichem.feki@mail.tn\",\n  \"dateNaissance\": \"1982-06-06\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Hichem Feki : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p9\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asma Zouari",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/patients",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Zouari\",\n  \"prenom\": \"Asma\",\n  \"cin\": \"08123460\",\n  \"telephone\": \"98765410\",\n  \"email\": \"asma.zouari@mail.tn\",\n  \"dateNaissance\": \"1999-02-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Asma Zouari : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"pat_p10\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Rendez-vous (12)",
+      "item": [
+        {
+          "name": "Douleur thoracique (p1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p1}},\n  \"creneauId\": {{cr_m3_j1_0}},\n  \"motif\": \"Douleur thoracique\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Douleur thoracique (p1) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fièvre et toux (p2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p2}},\n  \"creneauId\": {{cr_m1_j1_0}},\n  \"motif\": \"Fièvre et toux\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Fièvre et toux (p2) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vaccination (p8)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p8}},\n  \"creneauId\": {{cr_m4_j1_1}},\n  \"motif\": \"Vaccination\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Vaccination (p8) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv3\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contrôle tension (p3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p3}},\n  \"creneauId\": {{cr_m3_j2_0}},\n  \"motif\": \"Contrôle tension\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Contrôle tension (p3) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv4\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eczéma (p4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p4}},\n  \"creneauId\": {{cr_m5_j2_1}},\n  \"motif\": \"Eczéma\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Eczéma (p4) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv5\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Palpitations (p5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p5}},\n  \"creneauId\": {{cr_m3_j1_2}},\n  \"motif\": \"Palpitations\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Palpitations (p5) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv6\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suivi de grossesse (p6)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p6}},\n  \"creneauId\": {{cr_m6_j1_1}},\n  \"motif\": \"Suivi de grossesse\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Suivi de grossesse (p6) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv7\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renouvellement d'ordonnance (p7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p7}},\n  \"creneauId\": {{cr_m1_j1_2}},\n  \"motif\": \"Renouvellement d'ordonnance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Renouvellement d'ordonnance (p7) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv8\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Douleurs lombaires (p9)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p9}},\n  \"creneauId\": {{cr_m2_j1_0}},\n  \"motif\": \"Douleurs lombaires\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Douleurs lombaires (p9) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv9\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contrôle d'un grain de beauté (p10)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p10}},\n  \"creneauId\": {{cr_m5_j1_3}},\n  \"motif\": \"Contrôle d'un grain de beauté\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Contrôle d'un grain de beauté (p10) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv10\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Certificat médical (p1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p1}},\n  \"creneauId\": {{cr_m2_j2_2}},\n  \"motif\": \"Certificat médical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Certificat médical (p1) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv11\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultation de l'enfant (p4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{pat_p4}},\n  \"creneauId\": {{cr_m4_j2_3}},\n  \"motif\": \"Consultation de l'enfant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consultation de l'enfant (p4) : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdv12\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Annulations (2) et consultations terminées (3)",
+      "item": [
+        {
+          "name": "Terminer : Douleur thoracique (facture automatique)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous/{{rdv1}}/terminer",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdv1}}",
+                "terminer"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Terminer : Douleur thoracique (facture automatique) : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminer : Fièvre et toux (facture automatique)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous/{{rdv2}}/terminer",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdv2}}",
+                "terminer"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Terminer : Fièvre et toux (facture automatique) : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminer : Vaccination (facture automatique)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous/{{rdv3}}/terminer",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdv3}}",
+                "terminer"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Terminer : Vaccination (facture automatique) : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler : Contrôle tension",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous/{{rdv4}}/annuler",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdv4}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Annuler : Contrôle tension : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler : Eczéma",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/rendezvous/{{rdv5}}/annuler",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdv5}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Annuler : Eczéma : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Paiements (2 factures sur 3)",
+      "item": [
+        {
+          "name": "Retrouver la facture : Douleur thoracique",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/factures/rendezvous/{{rdv1}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "factures",
+                "rendezvous",
+                "{{rdv1}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retrouver la facture : Douleur thoracique : 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"fac1\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrouver la facture : Fièvre et toux",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/factures/rendezvous/{{rdv2}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "factures",
+                "rendezvous",
+                "{{rdv2}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retrouver la facture : Fièvre et toux : 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"fac2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payer par carte : Douleur thoracique",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/factures/{{fac1}}/payer?mode=CARTE",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "factures",
+                "{{fac1}}",
+                "payer"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "CARTE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Payer par carte : Douleur thoracique : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payer en espèces : Fièvre et toux",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/factures/{{fac2}}/payer?mode=ESPECES",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "factures",
+                "{{fac2}}",
+                "payer"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "ESPECES"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Payer en espèces : Fièvre et toux : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "debut",
+      "value": ""
+    },
+    {
+      "key": "fin",
+      "value": ""
+    }
+  ]
+}
