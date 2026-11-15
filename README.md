@@ -7,7 +7,8 @@ Projet réalisé dans le cadre du module **Développement d'applications répart
 - **4 microservices métiers**, chacun avec **sa propre base de données** (MySQL, PostgreSQL, MongoDB)
 - **3 services d'infrastructure** : Config Server, Eureka, API Gateway
 - **Communication entre services** avec OpenFeign
-- **Entièrement conteneurisé** : 12 conteneurs démarrés par une seule commande `docker compose up -d`
+- **Une interface web** (React) pour la démonstration, qui n'utilise que l'API Gateway
+- **Entièrement conteneurisé** : 13 conteneurs démarrés par une seule commande `docker compose up -d`
 - **85 tests automatisés** (Postman) et un **jeu de données de démonstration**
 
 > Une présentation du projet au format PDF (3 pages) est disponible dans [`docs/MediBook-Presentation.pdf`](docs/MediBook-Presentation.pdf).
@@ -115,7 +116,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Les conteneurs démarrent dans l'ordre des dépendances (bases et Config Server, puis services métiers, puis Gateway). Compter 1 à 2 minutes avant que les 11 services surveillés soient **healthy**.
+Les conteneurs démarrent dans l'ordre des dépendances (bases et Config Server, puis services métiers, puis Gateway, puis interface web). Compter 1 à 2 minutes avant que les 11 services surveillés soient **healthy**.
 
 ### 4. Charger les données de démonstration (facultatif)
 Importer `postman/MediBook-Jeu-de-demo.postman_collection.json` dans Postman, puis **Run collection** (bases vides : `docker compose down -v` puis `docker compose up -d`).
@@ -128,6 +129,7 @@ Le jeu de démo crée 5 spécialités, 6 médecins, 48 créneaux, 10 patients, 1
 
 | Outil | URL |
 |---|---|
+| **Interface web** | **http://localhost:3000** |
 | API (Gateway) | http://localhost:8080 – ex. `/patients`, `/medecins`, `/rendezvous`, `/factures` |
 | Swagger | http://localhost:8081/swagger-ui.html (de 8081 à 8084, un par service) |
 | Eureka | http://localhost:8761 |
@@ -135,6 +137,21 @@ Le jeu de démo crée 5 spécialités, 6 médecins, 48 créneaux, 10 patients, 1
 | Santé d'un service | http://localhost:8081/actuator/health |
 | Adminer (MySQL, PostgreSQL) | http://localhost:8090 |
 | MongoDB | `mongodb://medibook:medibook@localhost:27018/?authSource=admin` |
+
+## Interface web
+
+Une interface minimale (React + Vite, servie par Nginx) permet de faire la démonstration sans Postman :
+
+| Écran | Ce qu'il fait | Appels à la Gateway |
+|---|---|---|
+| Médecins | Liste par spécialité, tarif et prochain créneau libre | `GET /specialites`, `GET /medecins`, `GET /medecins/{id}/creneaux` |
+| Prendre un rendez-vous | Patient, médecin, créneau dans un agenda, motif | `GET /patients`, `POST /rendezvous` |
+| Rendez-vous | Filtre par statut, terminer ou annuler | `GET /rendezvous`, `PUT /rendezvous/{id}/terminer`, `PUT /rendezvous/{id}/annuler` |
+| Factures | Filtre par statut, encaissement | `GET /factures`, `PUT /factures/{id}/payer` |
+
+Le navigateur appelle **uniquement l'API Gateway** (`http://localhost:8080`, autorisée par la configuration CORS de la Gateway) : aucun microservice n'a été modifié pour l'interface. Les erreurs du back (404, 409, 503) sont affichées telles quelles, ce qui permet de montrer les règles métier et la panne d'un service.
+
+En développement (Node 22) : `cd frontend`, `npm install`, `npm run dev` puis http://localhost:5173.
 
 ## Principaux endpoints (via la Gateway)
 
@@ -167,8 +184,10 @@ medibook/
 ├── medecin-service/        Spécialités, médecins, créneaux – PostgreSQL
 ├── rendezvous-service/     Rendez-vous – MongoDB, OpenFeign
 ├── facturation-service/    Factures – MySQL
+├── frontend/               Interface web React (Vite), servie par Nginx
 ├── postman/                Collection de tests et jeu de démo
-├── docker-compose.yml      12 conteneurs
+├── docs/                   Présentation du projet (PDF)
+├── docker-compose.yml      13 conteneurs
 └── .env.example            Identifiants des bases (à copier en .env)
 ```
 

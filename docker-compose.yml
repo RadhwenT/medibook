@@ -273,6 +273,20 @@ services:
     networks:
       - medibook-net
 
+  # ==================== Interface web ====================
+
+  frontend:
+    build: ./frontend
+    image: medibook/frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    networks:
+      - medibook-net
+
 volumes:
   mysql-patient-data:
   postgres-medecin-data:
