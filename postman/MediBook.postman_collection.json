@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MediBook",
-    "description": "Tests des microservices MediBook (patient-service, medecin-service).",
+    "description": "Tests des microservices MediBook (patient, medecin, rendezvous, facturation).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1083,6 +1083,842 @@
           ]
         }
       ]
+    },
+    {
+      "name": "3. rendezvous-service",
+      "item": [
+        {
+          "name": "Prendre un rendez-vous",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Date locale au format attendu par Spring : 2026-11-25T09:30:00",
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "// Creneau aleatoire (evite les conflits entre executions) et date dans 10 jours",
+                  "pm.collectionVariables.set(\"creneauRdv\", 100000 + Math.floor(Math.random() * 900000));",
+                  "const d = new Date(); d.setDate(d.getDate() + 10); d.setHours(9, 30, 0, 0);",
+                  "pm.collectionVariables.set(\"dateRdv\", fmt(d));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rendez-vous planifié : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId\", pm.response.json().id);",
+                  "pm.test(\"Statut PLANIFIE\", () => pm.expect(pm.response.json().statut).to.eql(\"PLANIFIE\"));",
+                  "pm.test(\"Id MongoDB de 24 caractères\", () => pm.expect(pm.response.json().id).to.have.lengthOf(24));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prendre le même créneau (déjà pris)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Créneau déjà pris : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prendre un rendez-vous invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medecinId\": 1,\n  \"creneauId\": 5,\n  \"dateHeure\": \"2025-01-01T10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Données invalides : 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreurs sur patientId et dateHeure\", () => pm.expect(pm.response.json()).to.include.all.keys(\"patientId\", \"dateHeure\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historique du patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/patient/1",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "patient",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Historique : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Au moins un rendez-vous\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler le rendez-vous",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdvId}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rendez-vous annulé : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Statut ANNULE\", () => pm.expect(pm.response.json().statut).to.eql(\"ANNULE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler à nouveau (déjà annulé)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId}}/annuler",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdvId}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Déjà annulé : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reprendre le créneau libéré",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauRdv}},\n  \"dateHeure\": \"{{dateRdv}}\",\n  \"motif\": \"Consultation de contrôle\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Créneau de nouveau disponible : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvId2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminer le rendez-vous",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/terminer",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdvId2}}",
+                "terminer"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rendez-vous terminé : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Statut TERMINE\", () => pm.expect(pm.response.json().statut).to.eql(\"TERMINE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler un rendez-vous terminé",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvId2}}/annuler",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdvId2}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Terminé non annulable : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les rendez-vous annulés",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous?statut=ANNULE",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "ANNULE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liste filtrée : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contient le rendez-vous annulé\", () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get(\"rdvId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prendre un rendez-vous dans 2 heures",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"medecinId\": 1,\n  \"creneauId\": {{creneauProche}},\n  \"dateHeure\": \"{{dateProche}}\",\n  \"motif\": \"Rendez-vous dans 2 heures\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Date locale au format attendu par Spring : 2026-11-25T09:30:00",
+                  "const fmt = d => { const p = n => String(n).padStart(2, \"0\");",
+                  "  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; };",
+                  "pm.collectionVariables.set(\"creneauProche\", 100000 + Math.floor(Math.random() * 900000));",
+                  "pm.collectionVariables.set(\"dateProche\", fmt(new Date(Date.now() + 2 * 3600 * 1000)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rendez-vous proche planifié : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rdvProcheId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler moins de 24 h avant",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/{{rdvProcheId}}/annuler",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "{{rdvProcheId}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Règle des 24 h : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rendez-vous introuvable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous/000000000000000000000000",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous",
+                "000000000000000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Introuvable : 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtre avec un statut inconnu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rendezvousUrl}}/rendezvous?statut=XYZ",
+              "host": [
+                "{{rendezvousUrl}}"
+              ],
+              "path": [
+                "rendezvous"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "XYZ"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut inconnu : 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. facturation-service",
+      "item": [
+        {
+          "name": "Émettre la facture du rendez-vous terminé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{facturationUrl}}/factures",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rendezVousId\": \"{{rdvId2}}\",\n  \"patientId\": 1,\n  \"montant\": 80.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Facture émise : 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"factureId\", pm.response.json().id);",
+                  "pm.test(\"Statut IMPAYEE\", () => pm.expect(pm.response.json().statut).to.eql(\"IMPAYEE\"));",
+                  "pm.test(\"Pas encore de paiement\", () => pm.expect(pm.response.json().modePaiement).to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Émettre une deuxième facture (doublon)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{facturationUrl}}/factures",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rendezVousId\": \"{{rdvId2}}\",\n  \"patientId\": 1,\n  \"montant\": 80.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Une seule facture par rendez-vous : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Émettre une facture invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{facturationUrl}}/factures",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rendezVousId\": \"abc\",\n  \"montant\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Données invalides : 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreurs sur montant et patientId\", () => pm.expect(pm.response.json()).to.include.all.keys(\"montant\", \"patientId\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payer sans mode de paiement",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/{{factureId}}/payer",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "{{factureId}}",
+                "payer"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mode obligatoire : 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payer par carte",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/{{factureId}}/payer?mode=CARTE",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "{{factureId}}",
+                "payer"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "CARTE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Facture payée : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Statut PAYEE\", () => pm.expect(pm.response.json().statut).to.eql(\"PAYEE\"));",
+                  "pm.test(\"Mode CARTE et date de paiement\", () => { const f = pm.response.json(); pm.expect(f.modePaiement).to.eql(\"CARTE\"); pm.expect(f.datePaiement).to.not.be.null; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payer à nouveau (déjà payée)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/{{factureId}}/payer?mode=ESPECES",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "{{factureId}}",
+                "payer"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "ESPECES"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Déjà payée : 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Facture d'un rendez-vous",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/rendezvous/{{rdvId2}}",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "rendezvous",
+                "{{rdvId2}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Facture trouvée : 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Factures du patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/patient/1",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "patient",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Factures du patient : 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Au moins une facture\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Facture introuvable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{facturationUrl}}/factures/999999",
+              "host": [
+                "{{facturationUrl}}"
+              ],
+              "path": [
+                "factures",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Introuvable : 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -1120,6 +1956,46 @@
     },
     {
       "key": "jour",
+      "value": ""
+    },
+    {
+      "key": "rendezvousUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "facturationUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "creneauRdv",
+      "value": ""
+    },
+    {
+      "key": "dateRdv",
+      "value": ""
+    },
+    {
+      "key": "rdvId",
+      "value": ""
+    },
+    {
+      "key": "rdvId2",
+      "value": ""
+    },
+    {
+      "key": "creneauProche",
+      "value": ""
+    },
+    {
+      "key": "dateProche",
+      "value": ""
+    },
+    {
+      "key": "rdvProcheId",
+      "value": ""
+    },
+    {
+      "key": "factureId",
       "value": ""
     }
   ]
