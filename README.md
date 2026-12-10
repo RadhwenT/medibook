@@ -91,9 +91,15 @@ flowchart LR
 - **Postman**, pour les tests et le jeu de démo
 
 ### 1. Le projet et sa configuration
-Le projet est fourni sous forme de dossier `medibook/`. La configuration centralisée se trouve dans
-`config-service/src/main/resources/MyConfig/` : c'est un **dépôt Git séparé** (avec son dossier `.git`),
-lu par le Config Server. Il doit rester à cet emplacement.
+La configuration centralisée se trouve dans `config-service/src/main/resources/MyConfig/` : c'est un
+**dépôt Git séparé**, [`medibook-config`](https://github.com/RadhwenT/medibook-config), lu par le Config Server
+et intégré ici comme **sous-module**. Il faut donc cloner le projet avec ses sous-modules :
+
+```bash
+git clone --recurse-submodules https://github.com/RadhwenT/medibook.git
+```
+
+(Si le projet a déjà été cloné sans cette option : `git submodule update --init`.)
 
 Créer le fichier des identifiants des bases (s'il n'existe pas déjà) :
 

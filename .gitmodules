@@ -1,0 +1,3 @@
+[submodule "config-service/src/main/resources/MyConfig"]
+	path = config-service/src/main/resources/MyConfig
+	url = https://github.com/RadhwenT/medibook-config.git

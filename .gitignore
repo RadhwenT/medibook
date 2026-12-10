@@ -13,6 +13,3 @@ target/
 # Divers
 *.log
 .DS_Store
-
-# Depot Git separe du Config Server (comme en TP)
-config-service/src/main/resources/MyConfig/
