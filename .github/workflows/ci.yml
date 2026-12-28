@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Compilation, démarrage des 13 conteneurs et tests Postman
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Compiler les 7 services
+        run: |
+          for service in config-service eureka-server api-gateway patient-service medecin-service rendezvous-service facturation-service; do
+            echo "::group::$service"
+            mvn -B -q -f "$service/pom.xml" clean package -DskipTests
+            echo "::endgroup::"
+          done
+
+      - name: Démarrer l'application
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 420
+
+      - name: Attendre que la Gateway trouve les 4 services
+        run: |
+          for route in patients medecins rendezvous factures; do
+            timeout 180 bash -c "until curl -sf http://localhost:8080/$route > /dev/null; do sleep 3; done"
+            echo "$route : OK"
+          done
+
+      - name: Tests Postman
+        run: npx --yes newman@6 run postman/MediBook.postman_collection.json
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 60
