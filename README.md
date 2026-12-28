@@ -13,6 +13,16 @@ Projet réalisé dans le cadre du module **Développement d'applications répart
 
 > Une présentation du projet au format PDF (3 pages) est disponible dans [`docs/MediBook-Presentation.pdf`](docs/MediBook-Presentation.pdf).
 
+## Aperçu
+
+![Prise de rendez-vous : patient, médecin, puis créneau libre](docs/captures/prise-rendez-vous.jpg)
+
+| Rendez-vous planifiés, à terminer ou à annuler | Médecins et prochain créneau libre |
+| --- | --- |
+| ![Liste des rendez-vous](docs/captures/rendez-vous.jpg) | ![Médecins et agendas](docs/captures/medecins.jpg) |
+
+*Captures réalisées avec les données de démonstration fictives.*
+
 ---
 
 ## Architecture
@@ -201,4 +211,4 @@ Chaque microservice suit la même organisation : `model` (entités), `repositori
 
 ## Auteur
 
-**Radhwen Trabelsi** – 3e année Licence Génie Logiciel et Systèmes d'Information, IIT
+**Radhwen Trabelsi** – 3e année Licence Génie Logiciel et Systèmes d'Information, IIT · [Portfolio](https://radhwentrabelsi.github.io/fr/projets/medibook) · [LinkedIn](https://www.linkedin.com/in/radhwen-trabelsi)
