@@ -4,6 +4,8 @@ Application en **architecture microservices** (Spring Boot 4, Spring Cloud) : le
 
 Projet réalisé dans le cadre du module **Développement d'applications réparties** – IIT (Institut International de Technologie), 3e année Licence Génie Logiciel et Systèmes d'Information.
 
+[![CI](https://github.com/RadhwenT/medibook/actions/workflows/ci.yml/badge.svg)](https://github.com/RadhwenT/medibook/actions/workflows/ci.yml) ![Java](https://img.shields.io/badge/Java-25-orange) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6DB33F) ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-microservices-6DB33F) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+
 - **4 microservices métiers**, chacun avec **sa propre base de données** (MySQL, PostgreSQL, MongoDB)
 - **3 services d'infrastructure** : Config Server, Eureka, API Gateway
 - **Communication entre services** avec OpenFeign
@@ -103,13 +105,15 @@ flowchart LR
 ### 1. Le projet et sa configuration
 La configuration centralisée se trouve dans `config-service/src/main/resources/MyConfig/` : c'est un
 **dépôt Git séparé**, [`medibook-config`](https://github.com/RadhwenT/medibook-config), lu par le Config Server
-et intégré ici comme **sous-module**. Il faut donc cloner le projet avec ses sous-modules :
+et intégré ici comme **sous-module**. Après le projet, il faut donc cloner la configuration à sa place :
 
 ```bash
-git clone --recurse-submodules https://github.com/RadhwenT/medibook.git
+git clone https://github.com/RadhwenT/medibook.git
+cd medibook
+git clone https://github.com/RadhwenT/medibook-config.git config-service/src/main/resources/MyConfig
 ```
 
-(Si le projet a déjà été cloné sans cette option : `git submodule update --init`.)
+(Avec `--recurse-submodules`, Git ne crée pas de vrai dossier `.git` dans `MyConfig`, et le Config Server ne trouve alors pas son dépôt une fois dans Docker.)
 
 Créer le fichier des identifiants des bases (s'il n'existe pas déjà) :
 
@@ -188,6 +192,8 @@ La documentation complète, avec les codes de réponse et des exemples, est dans
 ## Tests
 
 La collection `postman/MediBook.postman_collection.json` contient **85 tests automatisés**, tous exécutés via la Gateway : cas nominaux, validation (400), ressources introuvables (404), règles métier (409), communication entre services (réservation et libération des créneaux, facture automatique).
+
+À chaque push, GitHub Actions compile les services, démarre les 13 conteneurs et lance ces 85 tests avec Newman.
 
 ## Structure du dépôt
 
